@@ -6,13 +6,12 @@ through the env at `MAKEFUN_ENV_URL`.
 
 ## Format
 
-`main.py` (3,683 bytes) is a self-extracting loader: the readable engine
-source (5,663 bytes, `main-readable.py` in the build workspace) is
-compressed with `zlib.compress(src, 7)`, base64-encoded, and wrapped as
-`import zlib,base64;exec(zlib.decompress(base64.b64decode('...')))`.
-The payload decompresses back to the readable source byte-for-byte
-(verified by sha256), so the submitted file and the readable source are
-the same program.
+`main.py` (4,088 bytes) is the engine itself as golfed readable Python —
+short names, no comments, no blank lines — under the 4,096-byte cap, with
+no loader and no compression. The readable development source
+(`main-readable.py`, 5,663 bytes, in the build workspace) is the same
+program before golfing; the golfed file was verified behaviour-identical
+to it (0 fails across the verification set).
 
 Engine: alpha-beta search with iterative deepening under a fixed node
 budget (never a clock, so replays are deterministic), a transposition
@@ -25,11 +24,18 @@ capture extension, and a material + piece-square evaluation.
 MAKEFUN_ENV_URL=<house env URL> python3 main.py
 ```
 
-Python 3.13, standard library only. Search is bounded by a fixed node
-budget (12,000 nodes, 24,000 with fewer than 13 pieces on the board),
-never a clock, so two runs on the same position play identically. Draw
-rules: 40 quiet plies, 400-ply game cap; transposition table capped at
-200,000 entries.
+Python 3.13, standard library only. The engine reads a position, writes
+its move. Search is bounded by a fixed node budget (12,000 nodes, 24,000
+with fewer than 13 pieces on the board), never a clock, so two runs on
+the same position play identically. Draw rules: 40 quiet plies, 400-ply
+game cap; transposition table capped at 200,000 entries.
+
+## Tests
+
+Training Elo 774 (24 games vs a depth-2 opponent: 8 wins, 11 draws,
+5 losses). Evaluation identical to the house engine on 822 positions.
+Golf verification: 0 fails — the golfed file plays identically to the
+readable source.
 
 Built for the make.fun bounty "The strongest checkers engine in 4 KB of
 Python" (tiny-checkers-01-run-20261201).
